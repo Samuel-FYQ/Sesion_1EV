@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tutoría 2.º ESO B · 1.ª evaluación</title>
+<style>
+:root{--bg:#f7f9fc;--card:#fff;--tx:#14213d;--soft:#41506b;--ac:#0b5cad;--bd:#9fb3cc;--warn:#fff1c7;--warnbd:#c99a1c}
+*{box-sizing:border-box}
+html{font-size:17px}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Verdana,"Trebuchet MS",sans-serif;line-height:1.4}
+header{position:sticky;top:0;z-index:5;background:var(--ac);color:#fff;padding:.4rem .9rem;display:flex;flex-wrap:wrap;gap:.4rem .8rem;align-items:center;justify-content:space-between}
+header .t small{display:block;font-size:.72rem;opacity:.9}
+header .t b{font-size:1.1rem}
+header .b{display:flex;gap:.4rem;flex-wrap:wrap}
+button{font:inherit;font-size:.9rem;font-weight:700;border:2px solid var(--ac);background:var(--ac);color:#fff;border-radius:.45rem;padding:.3rem .8rem;cursor:pointer}
+header button{background:#fff;color:var(--ac);border-color:#fff}
+button.s{background:#fff;color:var(--ac)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #f2a900;outline-offset:2px}
+main{max-width:70rem;margin:0 auto;padding:.7rem .9rem 1rem}
+#aviso{display:none;background:var(--warn);border:2px solid var(--warnbd);padding:.35rem .7rem;border-radius:.45rem;margin-bottom:.6rem;font-size:.9rem}
+.intro{background:var(--card);border-left:.4rem solid var(--ac);padding:.5rem .9rem;border-radius:.4rem;margin:0 0 .6rem}
+.q{background:var(--warn);border:2px solid var(--warnbd);border-radius:.45rem;padding:.35rem .8rem;margin:0 0 .6rem}
+.q b{margin-right:.4rem}
+h2{font-size:1.15rem;margin:0 0 .2rem}
+h3{font-size:1rem;margin:0 0 .5rem;color:var(--soft)}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:.6rem}
+.f label,.f .e{display:block;font-weight:700;font-size:.95rem;margin-bottom:.1rem}
+.f small{display:block;color:var(--soft);font-size:.82rem;margin-bottom:.15rem}
+textarea,input[type=text],input[type=date]{width:100%;font:inherit;font-size:1rem;color:var(--tx);background:var(--card);border:2px solid var(--bd);border-radius:.45rem;padding:.35rem .55rem}
+textarea{min-height:4.6rem;resize:vertical}
+.ops{display:flex;gap:.5rem;flex-wrap:wrap}
+.ops label{display:flex;align-items:center;gap:.4rem;background:var(--card);border:2px solid var(--bd);border-radius:.45rem;padding:.3rem .8rem;font-weight:700;cursor:pointer}
+.ops label:has(input:checked){border-color:var(--ac);background:#e3eefb}
+.chk{display:flex;gap:.5rem;align-items:center;font-weight:700;margin-bottom:.5rem}
+.chk input,.ops input{width:1.1rem;height:1.1rem}
+.r h2{margin-top:.8rem;border-bottom:2px solid var(--bd)}
+.r h3{margin:.3rem 0}
+.r .it{margin:.25rem 0;padding:.25rem .6rem;border-left:.3rem solid var(--bd);white-space:pre-wrap}
+.r .it.p{background:var(--warn);border-color:var(--warnbd)}
+.r .it b{display:block;font-size:.88rem}
+.r .it i{color:#7a5a00;font-style:normal}
+.r .bar{display:flex;gap:.5rem;align-items:center;justify-content:space-between}
+.act{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-bottom:.4rem}
+#msg{font-weight:700;color:#0a6b3d}
+#man{width:100%;min-height:8rem;margin-top:.4rem}
+.cierre{margin-top:.6rem;background:var(--card);border:2px solid var(--bd);border-radius:.45rem;padding:.5rem .8rem}
+.cierre p{margin:.2rem 0;font-size:.9rem;color:var(--soft)}
+#modal{position:fixed;inset:0;background:rgba(20,33,61,.6);z-index:20;display:flex;align-items:center;justify-content:center;padding:1rem}
+#modal[hidden]{display:none}
+.mc{background:#fff;border:3px solid var(--ac);border-radius:.6rem;padding:1rem 1.2rem;max-width:30rem}
+.mc p{margin:0 0 .8rem;font-size:1.05rem}
+@media (max-width:760px){html{font-size:16px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="t"><small>1ª EVALUACIÓN: ANÁLISIS, COMPROMISOS Y PROPUESTAS DEL 1º TRIMESTRE DEL GRUPO</small><b id="nom"></b></div>
+  <div class="b">
+    <button id="ini" type="button">Inicio</button>
+    <button id="ant" type="button">Anterior</button>
+    <button id="sig" type="button">Siguiente</button>
+    <button id="res" type="button">Resumen</button>
+    <button id="fs" type="button">Pantalla completa</button>
+    <button id="rei" type="button">Reiniciar</button>
+  </div>
+</header>
+<div id="modal" role="alertdialog" aria-modal="true" aria-labelledby="mt" hidden><div class="mc"><p><b id="mt"></b><br><span id="md"></span></p><div class="act"><button id="mno" type="button" class="s">No, volver</button><button id="msi" type="button"></button></div></div></div>
+<main><div id="aviso" role="status"></div><div id="v"></div></main>
+
+<script>
+(function(){
+"use strict";
+var KEY="tutoria-2esoB-1eval-26-27", D={}, pos=0, store=true;
+try{localStorage.setItem(KEY+"-t","1");localStorage.removeItem(KEY+"-t");D=JSON.parse(localStorage.getItem(KEY)||"{}");pos=parseInt(localStorage.getItem(KEY+"-p")||"0",10)||0}catch(e){store=false}
+if(D.grupo===undefined)D.grupo="2.º ESO B";
+function save(){if(!store)return;try{localStorage.setItem(KEY,JSON.stringify(D));localStorage.setItem(KEY+"-p",pos)}catch(e){store=false;aviso("No se puede guardar en este navegador. Descarga las respuestas antes de cerrar la página.",true)}}
+var TITULO="1ª EVALUACIÓN: ANÁLISIS, COMPROMISOS Y PROPUESTAS DEL 1º TRIMESTRE DEL GRUPO";
+var INTRO="Hoy vamos a hacer balance del primer trimestre. Pensaremos cómo hemos trabajado y convivido, qué nos ha costado y qué podemos cambiar. Entre todos acordaremos qué queremos contarle al profesorado y qué vamos a hacer para mejorar el próximo trimestre.";
+
+/* Plantilla: única fuente para pantallas, resumen, copia y RTF */
+var DATOS=[["grupo","Grupo"],["tutor","Tutor"],["fecha","Fecha"],["delegado","Delegado"],["subdelegada","Subdelegada"]];
+var SEC=[
+{h:"1. REVISIÓN DE LOS COMPROMISOS DEL GRUPO DURANTE ESTE TRIMESTRE",sub:"ANALIZANDO LA MARCHA DEL GRUPO",
+ q:"Recordad qué acordamos al empezar el trimestre: qué hemos cumplido, qué nos ha costado y qué debemos cambiar.",sin:true,
+ f:[["s1a","Grado de cumplimiento de los compromisos anteriores","Qué hemos cumplido y qué se ha quedado a medias.",1],
+    ["s1b","Dificultades y errores al ponerlos en práctica","Qué nos ha impedido cumplirlos.",1],
+    ["s1c","Qué debe cambiar el grupo","Qué haremos distinto a partir de ahora."]]},
+{h:"2. ANÁLISIS DEL RENDIMIENTO ACADÉMICO DEL GRUPO",sub:"MATERIAS Y RESULTADOS ESPERADOS",
+ q:"Valorad cómo ha ido el trimestre en general y decid qué materias nos cuestan, por qué y cómo mejorar.",
+ f:[["s2v","Valoración general","",0,"op"],
+    ["s2a","Materias que están resultando más difíciles","Qué asignaturas y qué parte de ellas."],
+    ["s2b","Posibles causas","Por qué creemos que nos pasa."],
+    ["s2c","Cómo superar esas dificultades","Ideas que podemos poner en práctica."]]},
+{h:"3. PRINCIPALES COMPROMISOS DE MEJORA A LOS QUE LLEGA EL GRUPO",sub:"¿Cómo lo mejoramos? Nuestras soluciones",
+ q:"Acordad acciones concretas que vais a hacer vosotros el próximo trimestre. ¿Qué se vería en clase si las cumpliéramos?",
+ f:[["s3a","RENDIMIENTO","Acciones concretas para trabajar y aprender mejor."],
+    ["s3b","CONVIVENCIA","Acciones concretas para trabajar y participar mejor en clase."]]},
+{h:"4. SUGERENCIAS QUE LES GUSTARÍA HACER AL PROFESORADO",sub:"QUÉ LE QUIEREN TRANSMITIR AL PROFESORADO EN LA EVALUACIÓN",
+ q:"Contad qué os ayuda, qué os cuesta y qué proponéis. Hablad del grupo, sin nombrar a personas.",
+ f:[["s4a","PROCESO ENSEÑANZA-APRENDIZAJE","Escribid qué os facilita aprender en clase y qué os cuesta seguir."],
+    ["s4b","HEMOS DETECTADO QUE NOS CUESTAN MUCHO LAS SIGUIENTES ASIGNATURAS…","Escribid las materias y, si podéis, qué parte os cuesta.","s2a"],
+    ["s4c","CONVIVENCIA","Explicad qué situación general del grupo queréis trasladar al profesorado."]],
+ f2:[["s4d","PENSAMOS QUE NOS AYUDARÍA MUCHO","Escribid una petición concreta."],
+    ["s4e","NOSOTROS, POR NUESTRA PARTE, NOS COMPROMETEMOS A…","Escribid qué vais a aportar vosotros.","s3a,s3b"],
+    ["s4f","GRACIAS POR","Agradeced algo que os haya ayudado."],
+    ["s4g","NOS ENCANTA QUE","Escribid qué os gustaría que se siguiera haciendo en clase."]]},
+{h:"5. SUGERENCIAS QUE LES GUSTARÍA HACER PARA MEJORAR EL FUNCIONAMIENTO DEL INSTITUTO",sub:"",
+ q:"Explicad qué cambiaríais del instituto y cómo ayudaría al alumnado.",
+ f:[["s5a","Qué cambiaríais y cómo ayudaría al alumnado","Espacio, recurso, actividad o aspecto del centro."]],cierre:1}
+];
+var SCR=[{n:"Datos iniciales",t:"d"}];
+SEC.forEach(function(s,i){var nm=s.h.split(". ")[0]+". "+s.h.split(". ")[1].toLowerCase().replace(/^./,function(c){return c.toUpperCase()});
+ if(s.f2){SCR.push({n:"Apartado 4 (1/2): Sugerencias al profesorado",t:"s",s:i,k:"f"});SCR.push({n:"Apartado 4 (2/2): Sugerencias al profesorado",t:"s",s:i,k:"f2"})}
+ else SCR.push({n:["Apartado 1: Compromisos del grupo","Apartado 2: Rendimiento académico","Apartado 3: Compromisos de mejora","","Apartado 5: Mejoras del instituto"][i],t:"s",s:i,k:"f"})});
+SCR.push({n:"Resumen del grupo",t:"r"});
+var LAST=SCR.length-1;
+function firstScr(si){for(var i=0;i<SCR.length;i++)if(SCR[i].s===si)return i}
+
+var V=document.getElementById("v"),NOM=document.getElementById("nom"),AV=document.getElementById("aviso");
+function el(t,a,x){var e=document.createElement(t);for(var k in a||{})e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;return e}
+function val(id){return (D[id]||"").toString().trim()}
+function aviso(m,keep){AV.textContent=m;AV.style.display="block";if(!keep)setTimeout(function(){if(store)AV.style.display="none"},4000)}
+if(!store)aviso("No se puede guardar en este navegador. Descarga las respuestas antes de cerrar la página.",true);
+
+function campo(f,wide){
+  var id=f[0],d=el("div",{class:"f"});
+  if(f[4]==="op"){d.appendChild(el("span",{class:"e",id:id+"e"},f[1]));
+    var g=el("div",{class:"ops",role:"radiogroup","aria-labelledby":id+"e"});
+    ["Bueno","Regular","Insuficiente"].forEach(function(o){var l=el("label"),r=el("input",{type:"radio",name:id});r.checked=D[id]===o;r.onchange=function(){D[id]=o;save()};l.appendChild(r);l.appendChild(document.createTextNode(o));g.appendChild(l)});
+    d.appendChild(g);return d}
+  d.appendChild(el("label",{for:id},f[1]));d.appendChild(el("small",null,f[2]));
+  var t=el("textarea",{id:id});t.value=D[id]||"";t.oninput=function(){D[id]=t.value;save()};d.appendChild(t);
+  if(f[3]&&typeof f[3]==="string"){var b=el("button",{type:"button",class:"s",style:"margin-top:.25rem;font-size:.8rem"},f[3].indexOf(",")>0?"Traer acuerdos del apartado 3":"Traer lo escrito en el apartado 2");
+    b.onclick=function(){var p=f[3].split(",").map(val).filter(Boolean);if(!p.length){b.textContent="Aún no hay nada escrito allí";return}
+      t.value=(t.value.trim()?t.value.trim()+"\n":"")+p.join("\n");D[id]=t.value;save();t.focus()};d.appendChild(b)}
+  return d}
+
+function render(){
+  pos=Math.max(0,Math.min(LAST,pos));save();var S=SCR[pos];V.innerHTML="";NOM.textContent=S.n||SEC[S.s].h;
+  document.getElementById("ant").disabled=pos===0;document.getElementById("sig").disabled=pos===LAST;
+  document.getElementById("res").disabled=pos===LAST;
+  if(S.t==="d"){V.appendChild(el("p",{class:"intro"},INTRO));
+    var q=el("p",{class:"q"});q.appendChild(el("b",null,"Qué tenéis que rellenar:"));q.appendChild(document.createTextNode("los datos del grupo."));V.appendChild(q);
+    var g=el("div",{class:"g"});DATOS.forEach(function(p){var d=el("div",{class:"f"});d.appendChild(el("label",{for:p[0]},p[1]));
+      var i=el("input",{type:p[0]==="fecha"?"date":"text",id:p[0]});i.value=D[p[0]]||"";i.oninput=function(){D[p[0]]=i.value;save()};d.appendChild(i);g.appendChild(d)});
+    V.appendChild(g)}
+  else if(S.t==="s"){var s=SEC[S.s];
+    if(S.k==="f"){V.appendChild(el("h2",null,s.h));if(s.sub)V.appendChild(el("h3",null,s.sub))}
+    var q2=el("p",{class:"q"});q2.appendChild(el("b",null,"Qué tenéis que rellenar:"));q2.appendChild(document.createTextNode(S.k==="f2"?"seguid con las peticiones, lo que aportáis y lo que os gusta.":s.q));V.appendChild(q2);
+    if(s.sin&&S.k==="f"){var w=el("label",{class:"chk"}),c=el("input",{type:"checkbox"});c.checked=!!D.sin;
+      c.onchange=function(){D.sin=c.checked?"1":"";save();render()};w.appendChild(c);w.appendChild(document.createTextNode("El grupo no tenía compromisos previos"));V.appendChild(w)}
+    var g2=el("div",{class:"g"});s[S.k].forEach(function(f){if(f[3]===1&&D.sin)return;g2.appendChild(campo(f))});V.appendChild(g2);
+    if(s.cierre){var c2=el("div",{class:"cierre"}),d=el("div",{class:"f"});
+      d.appendChild(el("label",{for:"fsign"},"Fecha de firma (opcional, distinta de la fecha de la tutoría)"));
+      var i=el("input",{type:"date",id:"fsign"});i.value=D.fsign||"";i.oninput=function(){D.fsign=i.value;save()};d.appendChild(i);c2.appendChild(d);
+      c2.appendChild(el("p",null,"Las firmas del delegado, la subdelegada y el/la secretario/a se harán otro día, en papel, con el documento oficial."));V.appendChild(c2)}}
+  else resumen()}
+
+/* Modelo único: lista de bloques {k:'t'|'h'|'s'|'f', x, v} */
+function fsign(){var v=D.fsign;if(!v)return"En El Tablero a ___ de ___ de 2026";var p=v.split("-"),m=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];return"En El Tablero a "+parseInt(p[2],10)+" de "+m[parseInt(p[1],10)-1]+" de "+p[0]}
+function ffecha(v){if(!v)return"";var p=v.split("-");return p.length===3?p[2]+"/"+p[1]+"/"+p[0]:v}
+function modelo(){var b=[{k:"t",x:TITULO}];
+  DATOS.forEach(function(p){b.push({k:"f",x:p[1],v:p[0]==="fecha"?ffecha(val("fecha")):val(p[0]),s:0})});
+  SEC.forEach(function(s,i){b.push({k:"h",x:s.h,s:firstScr(i)});if(s.sub)b.push({k:"s",x:s.sub});
+    if(s.sin)b.push({k:"n",x:"El grupo no tenía compromisos previos.",on:!!D.sin});
+    s.f.concat(s.f2||[]).forEach(function(f){if(f[3]===1&&D.sin)return;b.push({k:"f",x:f[1],v:val(f[0]),s:SCR.findIndex(function(c){return c.s===i&&(c.k==="f2")===(s.f2&&s.f2.indexOf(f)>=0)})})})});
+  b.push({k:"c",x:fsign()});return b}
+function texto(){return modelo().map(function(b){
+  if(b.k==="t"||b.k==="h")return"\n"+b.x;if(b.k==="s")return b.x;if(b.k==="n")return b.on?b.x:null;
+  if(b.k==="c")return"\n"+b.x+"\n\nFirma del delegado\t\tFirma subdelegada\t\tSecretario/a";
+  return b.x+":\n"+(b.v||"")+"\n"}).filter(function(x){return x!==null}).join("\n").trim()}
+
+function resumen(){var P=0;
+  var bar=el("div",{class:"act"}),dl=el("button",{type:"button"},"Descargar documento"),cp=el("button",{type:"button",class:"s"},"Copiar todo"),m=el("span",{id:"msg",role:"status"});
+  dl.onclick=descargar;cp.onclick=function(){copiar(m)};bar.appendChild(dl);bar.appendChild(cp);bar.appendChild(m);V.appendChild(bar);
+  var r=el("div",{class:"r"});
+  modelo().forEach(function(b){
+    if(b.k==="t"){r.appendChild(el("h2",{style:"margin-top:0"},b.x))}
+    else if(b.k==="h"){var h=el("div",{class:"bar"});h.appendChild(el("h2",{style:"flex:1;border:0;margin:.8rem 0 0"},b.x));var e=el("button",{type:"button",class:"s"},"Editar");e.onclick=function(){pos=b.s;render()};h.appendChild(e);r.appendChild(h)}
+    else if(b.k==="s")r.appendChild(el("h3",null,b.x));
+    else if(b.k==="n"){if(b.on)r.appendChild(el("div",{class:"it"},b.x))}
+    else if(b.k==="c"){r.appendChild(el("h2",null,b.x));r.appendChild(el("div",{class:"it"},"Firma del delegado · Firma subdelegada · Secretario/a (se firman en papel)"))}
+    else{var it=el("div",{class:"it"+(b.v?"":" p")});it.appendChild(el("b",null,b.x));
+      if(b.v)it.appendChild(document.createTextNode(b.v));else{it.appendChild(el("i",null,"Pendiente de rellenar"));P++}r.appendChild(it)}});
+  V.appendChild(r);
+  if(P)aviso("Hay "+P+" campos pendientes. Se puede descargar igualmente.")}
+
+function copiar(m){var t=texto();
+  function ok(){m.textContent="Copiado. Ya puedes pegarlo en la plantilla."}
+  function man(){var a=document.getElementById("man")||el("textarea",{id:"man","aria-label":"Texto para copiar a mano"});a.value=t;if(!a.parentNode)V.appendChild(a);a.focus();a.select();m.textContent="El navegador bloquea el portapapeles. Pulsa Ctrl+C con el texto seleccionado."}
+  function alt(){try{var a=el("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();var o=document.execCommand("copy");document.body.removeChild(a);o?ok():man()}catch(e){man()}}
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(ok,alt);else alt()}
+
+/* RTF */
+function R(s){return String(s).replace(/[\\{}]/g,function(c){return"\\"+c}).replace(/\r?\n/g,"\\line ").replace(/\t/g,"\\tab ").replace(/[^\x00-\x7e]/g,function(c){var n=c.charCodeAt(0);return"\\u"+(n>32767?n-65536:n)+"?"})}
+function rtf(){var o="{\\rtf1\\ansi\\ansicpg1252\\deff0\\uc1{\\fonttbl{\\f0\\fswiss Calibri;}}\\f0\\fs24\\sl276\\slmult1\n";
+  modelo().forEach(function(b){
+    if(b.k==="t")o+="\\pard\\qc\\b\\fs28 "+R(b.x)+"\\b0\\fs24\\par\\par\n";
+    else if(b.k==="h")o+="\\pard\\sb240\\b "+R(b.x)+"\\b0\\par\n";
+    else if(b.k==="s")o+="\\pard\\b\\i "+R(b.x)+"\\i0\\b0\\par\n";
+    else if(b.k==="n"){if(b.on)o+="\\pard "+R(b.x)+"\\par\n"}
+    else if(b.k==="c")o+="\\pard\\sb480 "+R(b.x)+"\\par\\par\\par\n\\pard\\tx3600\\tx7200 Firma del delegado\\tab Firma subdelegada\\tab Secretario/a\\par\n";
+    else{o+="\\pard\\sb120\\b "+R(b.x)+":\\b0\\par\n";o+=b.v?"\\pard "+R(b.v)+"\\par\n":"\\pard\\par\\par\n"}});
+  return o+"}"}
+function descargar(){var bl=new Blob([rtf()],{type:"application/rtf"}),u=URL.createObjectURL(bl),a=el("a",{href:u,download:"2ESO-B_Analisis_1a_evaluacion.rtf"});
+  document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(u)},2000)}
+
+/* Navegación y pantalla completa */
+var MO=document.getElementById("modal"),MSI=document.getElementById("msi"),accion=null,foco=null;
+function pregunta(t,d,si,rojo,fn,f){document.getElementById("mt").textContent=t;document.getElementById("md").textContent=d;MSI.textContent=si;
+  MSI.style.background=MSI.style.borderColor=rojo?"#b3261e":"";accion=fn;foco=f;MO.hidden=false;document.getElementById("mno").focus()}
+function cerrar(){MO.hidden=true;accion=null;if(foco)foco.focus()}
+document.getElementById("ini").onclick=function(){pregunta("¿Estás seguro de que quieres ir al inicio?","Volverás a la primera pantalla. Lo que has escrito se conserva.","Sí, ir al inicio",false,function(){pos=0;render();scrollTo(0,0)},this)};
+document.getElementById("rei").onclick=function(){pregunta("¿Estás seguro de que quieres reiniciar?","Se borrarán todas las respuestas y los datos escritos, y se volverá al inicio. No se puede deshacer.","Sí, borrar todo",true,function(){D={grupo:"2.º ESO B"};pos=0;render();scrollTo(0,0);aviso("Se han borrado todas las respuestas.")},this)};
+document.getElementById("mno").onclick=cerrar;
+MSI.onclick=function(){var f=accion;MO.hidden=true;accion=null;if(f)f()};
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!MO.hidden)cerrar()});
+document.getElementById("ant").onclick=function(){pos--;render();scrollTo(0,0)};
+document.getElementById("sig").onclick=function(){pos++;render();scrollTo(0,0)};
+document.getElementById("res").onclick=function(){pos=LAST;render();scrollTo(0,0)};
+var FS=document.getElementById("fs");
+function fsOn(){return!!(document.fullscreenElement||document.webkitFullscreenElement)}
+function fsTxt(){FS.textContent=fsOn()?"Salir de pantalla completa":"Pantalla completa"}
+FS.onclick=function(){try{
+  if(fsOn()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}
+  else{var e=document.documentElement,f=e.requestFullscreen||e.webkitRequestFullscreen;if(!f)throw 0;var p=f.call(e);if(p&&p.catch)p.catch(function(){aviso("El navegador ha bloqueado la pantalla completa. Pulsa F11.")})}
+ }catch(x){aviso("El navegador ha bloqueado la pantalla completa. Pulsa F11.")}};
+document.addEventListener("fullscreenchange",fsTxt);document.addEventListener("webkitfullscreenchange",fsTxt);
+render();
+})();
+</script>
+</body>
+</html>
